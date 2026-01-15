@@ -70,6 +70,6 @@ git add .
 git commit -m "SRE Lab initial"
 git branch -M main
 # create empty repo on GitHub first
-git remote add origin https://github.com/<you>/sre-lab-oracle-ocsc.git
+git remote add origin https://github.com/<you>/sre-lab-ocsc.git
 git push -u origin main
 ```
