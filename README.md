@@ -1,4 +1,4 @@
-# SRE Lab — Oracle OCSC Style (Local Demo)
+# SRE Lab — OCSC Style (Local Demo)
 
 A local, end‑to‑end **SRE practice lab** designed for a Site Reliability **Developer** (SRD) internship exercise. It includes a small Python service, **observability** (Prometheus + Grafana), **alerting** (Alertmanager), **black‑box monitoring**, synthetic load, and basic **chaos** via network latency/failure injection. Everything runs on **Docker Compose** and is ready to push to GitHub.
 
