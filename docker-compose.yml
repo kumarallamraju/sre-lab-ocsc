@@ -1,0 +1,54 @@
+services:
+  app:
+    build: ./app
+    ports:
+      - "8080:8080"
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-lifecycle"]
+    ports:
+      - "9090:9090"
+    depends_on: [app]
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    ports:
+      - "9093:9093"
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    ports:
+      - "9115:9115"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on: [prometheus]
+
+  # toxiproxy (optional - for chaos testing)
+  # Uncomment to enable network latency/failure injection
+  # toxiproxy:
+  #   image: shopify/toxiproxy:2.10.0
+  #   ports:
+  #     - "8474:8474"   # admin API
+
+  k6:
+    image: grafana/k6:0.49.0
+    volumes:
+      - ./load:/load
+    entrypoint: ["/bin/sh", "-lc"]
+    command: ["k6 run /load/smoke.js"]

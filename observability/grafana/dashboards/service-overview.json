@@ -1,0 +1,12 @@
+{
+  "title": "SRE Lab — Service Overview",
+  "schemaVersion": 36,
+  "version": 1,
+  "panels": [
+    {"type":"stat","title":"Probe Success","gridPos":{"x":0,"y":0,"w":8,"h":4},"targets":[{"expr":"avg(probe_success)"}]},
+    {"type":"stat","title":"Error Rate (/maybe)","gridPos":{"x":8,"y":0,"w":8,"h":4},"targets":[{"expr":"sum(rate(app_requests_total{route="/maybe",code="500"}[5m]))/sum(rate(app_requests_total{route="/maybe"}[5m]))"}]},
+    {"type":"stat","title":"p95 Latency (/work)","gridPos":{"x":16,"y":0,"w":8,"h":4},"targets":[{"expr":"histogram_quantile(0.95, sum by (le) (rate(app_request_latency_seconds_bucket{route="/work"}[5m])))"}]},
+    {"type":"timeseries","title":"Requests by code","gridPos":{"x":0,"y":4,"w":12,"h":8},"targets":[{"expr":"sum by (code)(rate(app_requests_total[5m]))"}]},
+    {"type":"timeseries","title":"Latency buckets /work","gridPos":{"x":12,"y":4,"w":12,"h":8},"targets":[{"expr":"sum by (le)(rate(app_request_latency_seconds_bucket{route="/work"}[5m]))"}]}
+  ]
+}

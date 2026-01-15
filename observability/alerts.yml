@@ -1,0 +1,30 @@
+groups:
+- name: sre-lab
+  rules:
+  - alert: AppHighErrorRateShort
+    expr: sum(rate(app_requests_total{route="/maybe",code="500"}[5m]))
+          / sum(rate(app_requests_total{route="/maybe"}[5m])) > 0.05
+    for: 5m
+    labels:
+      severity: page
+    annotations:
+      summary: "High error rate (5m)"
+      runbook: "file:///sre/runbooks/high_error_rate.md"
+
+  - alert: AppHighLatencyP95
+    expr: histogram_quantile(0.95, sum by (le) (rate(app_request_latency_seconds_bucket{route="/work"}[5m]))) > 0.3
+    for: 10m
+    labels:
+      severity: ticket
+    annotations:
+      summary: "High p95 latency on /work"
+      runbook: "file:///sre/runbooks/high_latency.md"
+
+  - alert: BlackboxProbeDown
+    expr: probe_success == 0
+    for: 2m
+    labels:
+      severity: page
+    annotations:
+      summary: "Blackbox probe failing"
+      runbook: "file:///sre/runbooks/blackbox_down.md"
